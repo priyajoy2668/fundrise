@@ -1,0 +1,250 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Action: Review Report {{ report.id }}</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/favicon2.png' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { padding-top: 70px; background-color: #f8f9fa; }
+        .review-card { max-width: 800px; margin: 50px auto; }
+        .navbar { background-color: #111 !important; }
+    </style>
+</head>
+<body>
+    {% if messages %}
+    <div style="width: 80%; margin: 10px auto;">
+        {% for message in messages %}
+            <div 
+                class="alert 
+                {% if message.tags == 'success' %}alert-success
+                {% elif message.tags == 'error' %}alert-danger
+                {% elif message.tags == 'warning' %}alert-warning
+                {% else %}alert-info{% endif %}"
+                style="
+                    padding: 12px 18px;
+                    border-radius: 8px;
+                    margin-bottom: 10px;
+                    font-size: 15px;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                "
+            >
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'admin_page' %}">Admin Panel</a>
+        </div>
+</nav>
+
+<div class="container">
+    <div class="card review-card shadow-lg">
+        <div class="card-header bg-danger text-white">
+            <h4 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Review & Action: Report #{{ report.id }}</h4>
+        </div>
+        <div class="card-body">
+            
+            <h5 class="text-primary">Fundraiser: {{ fundraiser.group_name }}</h5>
+            <p><strong>Current Status:</strong> <span class="badge bg-warning text-dark">{{ fundraiser.status }}</span></p>
+            <p><strong>Reported By:</strong> {{ report.user.name }}</p>
+            
+            <hr>
+            
+            <h6>Reported Campaign:</h6>
+            {% if report.campaign %}
+                <a href="{% url 'campaign_details' id=report.campaign.id %}" target="_blank" class="btn btn-sm btn-info mb-3">
+                    View Campaign: {{ report.campaign.title }}
+                </a>
+            {% else %}
+                <p class="text-danger">Campaign link is missing for this report.</p>
+            {% endif %}
+
+            <h6>Reason for Report:</h6>
+            <blockquote class="blockquote bg-light p-3 border-start border-4 border-danger rounded">
+                <p class="mb-0">{{ report.reason }}</p>
+            </blockquote>
+
+            <hr>
+
+            <h5 class="mt-4">Final Administrative Decision:</h5>
+            <p>Select an action to permanently update the fundraiser's status and mark this report as reviewed.</p>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                <form method="POST" action="{% url 'admin_review_action' id=report.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reject">
+                    <button type="submit" class="btn btn-danger btn-lg" 
+                            onclick="return confirm('WARNING: Are you sure you want to PERMANENTLY DISABLE this fundraiser account?');">
+                        <i class="fas fa-ban"></i> Disable Account 
+                    </button>
+                </form>
+
+                <form method="POST" action="{% url 'admin_review_action' id=report.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="approve">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-check-circle"></i> Re-enable Account
+                    </button>
+                </form>
+            </div>
+            
+            <div class="text-center mt-3">
+                <a href="{% url 'admin_reports_view' %}" class="btn btn-link">Cancel and Return to Reports</a>
+            </div>
+
+        </div>
+    </div>
+</div>
+<h6>Reported Campaign:</h6>
+
+{% if report.campaign %}
+    
+    <div class="card mb-3 shadow-sm">
+        <div class="row g-0">
+            
+            <div class="col-md-4">
+                {% if report.campaign.camp_image %}
+                    <img src="{{ report.campaign.camp_image.url }}" class="img-fluid rounded-start" alt="Campaign Image">
+                {% else %}
+                    <img src="{% static 'img/no_dp.jpeg' %}" class="img-fluid rounded-start" alt="No Image">
+                {% endif %}
+            </div>
+
+
+            <div class="col-md-8">
+                <div class="card-body">
+                    <h5 class="card-title">{{ report.campaign.title }}</h5>
+                    <p class="card-text text-muted" style="font-size: 14px;">
+                        {{ report.campaign.description|truncatewords:25 }}
+                    </p>
+
+                    <p class="card-text mb-1">
+                        <strong>Target:</strong> ₹{{ report.campaign.target_amount }}
+                    </p>
+                    <p class="card-text mb-1">
+                        <strong>Raised:</strong> ₹{{ report.campaign.raised_amount }}
+                    </p>
+
+                    <p class="card-text">
+                        <small class="text-muted">
+                            Posted on {{ report.campaign.created_at|date:"Y-m-d" }}
+                        </small>
+                    </p>
+
+                    <a href="{% url 'admin_campaign_details_view' report.campaign.id %}"
+                       class="btn btn-primary btn-sm">
+                        Open Full Campaign Preview
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <p class="text-danger">Campaign link is missing for this report.</p>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Review: Report #{{ report.id }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { padding-top: 70px; background-color: #f4f7f6; }
+        .jumbotron { padding: 2rem 1rem; margin-bottom: 2rem; border-radius: .3rem; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'admin_page' %}">Admin Panel</a>
+        <a class="btn btn-outline-light ms-2" href="{% url 'admin_reports_view' %}">Back to Reports</a>
+        <a class="btn btn-danger ms-2" href="{% url 'logout' %}">Logout</a>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <h2 class="mb-4 text-primary"><i class="fas fa-search"></i> Review Report #{{ report.id }}</h2>
+    <div class="row">
+        
+        <div class="col-md-7">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-danger text-white">
+                    <i class="fas fa-info-circle"></i> Report Details
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><strong>Reported Campaign:</strong> 
+                        <a href="{% if report.campaign %}{% url 'admin_campaign_details_view' report.campaign.id %}{% endif %}">
+                            {{ report.campaign.title|default:"[Campaign Deleted]" }}
+                        </a>
+                    </li>
+                    <li class="list-group-item"><strong>Reported Fundraiser:</strong> {{ fundraiser.group_name }} (ID: {{ fundraiser.id }})</li>
+                    <li class="list-group-item"><strong>Fundraiser Email:</strong> {{ fundraiser.email }}</li>
+                    <li class="list-group-item"><strong>Reported By User:</strong> {{ report.user.name }} ({{ report.user.email }})</li>
+                    <li class="list-group-item"><strong>Date Filed:</strong> {{ report.created_at|date:"Y-m-d H:i" }}</li>
+                    <li class="list-group-item">
+                        <strong>Reason:</strong> 
+                        <p class="mt-2 p-2 border rounded bg-light">{{ report.reason }}</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="col-md-5">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <i class="fas fa-gavel"></i> Administrative Action
+                </div>
+                <div class="card-body">
+                    <p class="lead">Current Fundraiser Status:</p>
+                    <span class="badge fs-5 bg-{% if fundraiser.status == 'Approved' %}success{% elif fundraiser.status == 'Disabled' %}danger{% else %}warning text-dark{% endif %}">
+                        {{ fundraiser.status }}
+                    </span>
+                    
+                    <h5 class="mt-4 mb-3">Decision:</h5>
+
+                    <form method="POST" action="{% url 'admin_review_action' id=report.id %}" class="mb-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reject">
+                        <button type="submit" 
+                            onclick="return confirm('CONFIRM: Set Fundraiser status to DISABLED (Permanent Block)?');"
+                            class="btn btn-danger btn-lg w-100">
+                            <i class="fas fa-ban"></i> Block Account / Disable
+                        </button>
+                    </form>
+
+                    <form method="POST" action="{% url 'admin_review_action' id=report.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="approve">
+                        <button type="submit" 
+                            onclick="return confirm('CONFIRM: Set Fundraiser status to APPROVED (Unblock)?');"
+                            class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-check"></i> Approve Account / Unblock
+                        </button>
+                    </form>
+                    
+                    <p class="mt-3 text-muted small">
+                        *Both actions mark the report as **Reviewed**.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

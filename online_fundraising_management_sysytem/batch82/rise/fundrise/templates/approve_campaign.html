@@ -1,0 +1,210 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pending Campaigns</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/favicon2.png' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bs-success-dark: #157347;
+            --bs-gray-dark: #5a6268;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .card {
+            
+            max-width: 650px;
+            margin: 40px auto; 
+            border-radius: 12px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .card {
+                margin: 20px auto;
+                max-width: 95%; 
+            }
+            .card-body, .card-footer {
+                padding: 1rem; 
+            }
+        }
+
+        .card img {
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            height: 300px; 
+            object-fit: cover;
+            cursor: pointer; 
+            transition: opacity 0.2s;
+        }
+        
+        .card img:hover {
+            opacity: 0.9;
+        }
+
+        .card-body h3 {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .badge {
+            font-size: 0.9rem;
+        }
+
+        
+        .btn-approve {
+            background-color: #198754;
+            color: white;
+            font-weight: 500;
+        }
+        .btn-approve:hover {
+            background-color: var(--bs-success-dark);
+        }
+
+        .btn-cancel {
+            background-color: #6c757d;
+            color: white;
+        }
+        .btn-cancel:hover {
+            background-color: var(--bs-gray-dark);
+        }
+        
+
+        #imageModal .modal-dialog {
+            max-width: 90%; 
+            margin: auto;
+        }
+        #imageModal .modal-content {
+            background-color: transparent; 
+            border: none;
+        }
+        #imageModal .modal-body {
+            padding: 0;
+            text-align: center;
+        }
+        #imageModal img {
+            width: auto;
+            max-height: 90vh; 
+            max-width: 100%;
+            border-radius: 0; 
+            object-fit: contain; 
+        }
+        .btn-close-custom {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1060; 
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            padding: 10px;
+        }
+        .btn-close-white {
+            filter: invert(1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        {% if campaign.camp_image %}
+        <img src="{{ campaign.camp_image.url }}" 
+             alt="Campaign Image" 
+             class="card-img-top"
+             data-bs-toggle="modal" 
+             data-bs-target="#imageModal" 
+             data-image-url="{{ campaign.camp_image.url }}">
+        {% endif %}
+
+        <div class="card-body">
+            <h3 class="card-title mb-3">{{ campaign.title }}</h3>
+
+            <p><strong>Fundraiser:</strong> {{ campaign.fundraiser.group_name }}</p>
+            <p><strong>Email:</strong> <a href="mailto:{{ campaign.fundraiser.email }}">{{ campaign.fundraiser.email }}</a></p>
+            <p><strong>Contact:</strong> <a href="tel:{{ campaign.fundraiser.contact_number }}">{{ campaign.fundraiser.contact_number }}</a></p>
+
+            <p><strong>Status:</strong> 
+                {% if campaign.is_approved %}
+                    <span class="badge bg-success">Approved</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                {% endif %}
+            </p>
+
+            <hr>
+            <p><strong>Description:</strong></p>
+            <p class="text-muted">{{ campaign.description }}</p>
+
+            <hr>
+            <div class="d-flex justify-content-between flex-wrap">
+                <p class="mb-2 mb-sm-0"><strong>Target Amount:</strong> ₹{{ campaign.target_amount }}</p>
+                <p><strong>Raised Amount:</strong> ₹{{ campaign.raised_amount }}</p>
+            </div>
+        </div>
+
+        <div class="card-footer text-center bg-white border-0 pb-4">
+            {% if not campaign.is_approved %}
+            <form method="POST" class="d-grid gap-2 d-md-block">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-approve btn-lg w-100 w-md-auto px-4 mb-2 mb-md-0 me-md-2">✅ Approve Campaign</button> <br> <br> <br>
+                <a href="{% url 'admin_dashboard_campaign' %}" class="btn btn-cancel btn-lg w-100 w-md-auto px-4">Cancel</a>
+            </form>
+            {% else %}
+                <a href="{% url 'admin_dashboard_campaign' %}" class="btn btn-success btn-lg px-4">Back to Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="text-center mt-4 footer-text">
+        <p>Once approved, this campaign will become visible to all users on the fundraising platform.</p>
+    </div>
+</div>
+
+<div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body">
+        <button type="button" class="btn-close btn-close-custom btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <img id="modalImage" src="" alt="Full size campaign image">
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.querySelector("form");
+    if (form) {
+        form.addEventListener("submit", function(e) {
+            if (!confirm("Are you sure you want to approve this campaign?")) {
+                e.preventDefault();
+            }
+        });
+    }
+
+    const imageModal = document.getElementById('imageModal');
+    if (imageModal) {
+        imageModal.addEventListener('show.bs.modal', function (event) {
+            
+            const button = event.relatedTarget; 
+            
+            const imageUrl = button.getAttribute('data-image-url'); 
+            
+            const modalImage = imageModal.querySelector('#modalImage');
+            modalImage.src = imageUrl;
+        });
+    }
+});
+</script>
+
+</body>
+</html>

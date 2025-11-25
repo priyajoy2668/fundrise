@@ -1,0 +1,170 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Donate</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/x-icon" href="{% static 'img/favicon2.png' %}">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<style>
+body {
+    background: linear-gradient(135deg, white, #1b98ce);
+    min-height: 100vh;
+}
+
+/* Glassmorphism Box */
+.pay-box {
+    max-width: 500px;
+    margin: 50px auto;
+    padding: 25px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 15px;
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: black;
+}
+
+/* Heading */
+.pay-box h2 {
+    text-align: center;
+    margin-bottom: 15px;
+    font-weight: 700;
+}
+
+/* Buttons */
+.btn-pay {
+    width: 100%;
+    padding: 12px;
+    background: #1abc9c;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    color: white;
+    margin-top: 10px;
+}
+.btn-pay:hover {
+    background: #16a085;
+    color: white;
+}
+
+</style>
+</head>
+
+<body>
+{% if messages %}
+    <div style="width: 80%; margin: 10px auto;">
+        {% for message in messages %}
+            <div 
+                class="alert 
+                {% if message.tags == 'success' %}alert-success
+                {% elif message.tags == 'error' %}alert-danger
+                {% elif message.tags == 'warning' %}alert-warning
+                {% else %}alert-info{% endif %}"
+                style="
+                    padding: 12px 18px;
+                    border-radius: 8px;
+                    margin-bottom: 10px;
+                    font-size: 15px;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                "
+            >
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="pay-box">
+    <h2>Donate to {{ campaign.title }}</h2>
+
+    <p><strong>Remaining Target:</strong> ₹{{ remaining }}</p>
+
+    {% if not razorpay_order_id %}
+        <!-- SHOW DONATION AMOUNT INPUT -->
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label><strong>Donation Amount</strong></label>
+                {{ form.amount }}
+            </div>
+
+            <!-- IMPORTANT: REQUIRED FOR RAZORPAY ORDER CREATION -->
+            <button class="btn-pay" name="checkout" value="1">Donate Now</button>
+
+            <a href="{% url 'campaign_details' campaign.id %}">
+                <button type="button" class="btn-pay" style="background:#ffb3b3;color:black;">
+                    Cancel Payment
+                </button>
+            </a>
+        </form>
+
+    {% else %}
+        <!-- AUTO OPEN RAZORPAY CHECKOUT -->
+        <p class="text-center"><strong>Processing Payment...</strong></p>
+
+        <button id="rzp-button" class="btn-pay">Pay ₹{{ amount }}</button>
+
+        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+        <script>
+            const options = {
+                "key": "{{ razorpay_key_id }}",
+                "amount": "{{ razorpay_amount_paise }}",
+                "currency": "INR",
+                "name": "{{ campaign.title }}",
+                "description": "Donation",
+                "order_id": "{{ razorpay_order_id }}",
+
+                "handler": function (response){
+                    const data = new FormData();
+                    data.append('razorpay_payment_id', response.razorpay_payment_id);
+                    data.append('razorpay_order_id', response.razorpay_order_id);
+                    data.append('razorpay_signature', response.razorpay_signature);
+                    data.append('donation_id', "{{ donation_id }}");
+
+                    fetch("{% url 'payment_success' %}", {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': '{{ csrf_token }}'
+                        },
+                        body: data
+                    }).then(() => {
+                        window.location.href = "{% url 'payment_success' %}";
+                    });
+                },
+
+                "prefill": {
+                    "name": "{{ donor.name }}",
+                    "email": "{{ donor.email }}"
+                },
+
+                "theme": {
+                    "color": "#3399cc"
+                }
+            };
+
+            const rzp = new Razorpay(options);
+            document.getElementById('rzp-button').onclick = function(e){
+                rzp.open();
+                e.preventDefault();
+            };
+        </script>
+
+        <a href="{% url 'campaign_details' campaign.id %}">
+            <button type="button" class="btn-pay" style="background:#ffb3b3;color:black;">
+                Cancel
+            </button>
+        </a>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

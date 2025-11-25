@@ -1,0 +1,261 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Update Fundraiser Profile</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/favicon2.png' %}">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        /* ---------- VIBRANT BACKGROUND ---------- */
+        body {
+            margin: 0;
+            background: linear-gradient(135deg, white,white, lightblue);
+            background-attachment: fixed;
+            font-family: "Poppins", sans-serif;
+        }
+
+        .container { max-width: 750px; }
+
+        .profile-card {
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(14px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.35);
+            box-shadow: 0px 8px 30px rgba(0,0,0,0.2);
+            color: black;
+        }
+
+        h3, h5 { font-weight: 700; color: black; letter-spacing: 1px; }
+        h3 { text-align: center; margin-bottom: 30px; }
+
+        .form-control {
+            background: rgba(255,255,255,0.2);
+            color: black;
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .form-control:focus {
+            background: rgba(255,255,255,0.28);
+            border-color: #ffd1f3;
+            box-shadow: 0 0 8px rgba(255,255,255,0.6);
+            color: black;
+        }
+
+        label { font-weight: 600; color: navy; }
+
+        img.rounded { border-radius: 12px !important; border: 2px solid #fff; }
+
+        .btn-update {
+            background: #00ffb9;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 12px;
+            transition: 0.3s;
+            color: #222;
+        }
+
+        .btn-update:hover { background: #00e6a6; transform: translateY(-2px); }
+
+        /* ERROR TEXT */
+        .error-text {
+            color: red;
+            font-size: 13px;
+            margin-top: 3px;
+            font-weight: 600;
+        }
+
+        /* Valid field (green glow) */
+        .valid-input {
+            border-color: #28a745 !important;
+            box-shadow: 0 0 6px rgba(40, 167, 69, 0.7) !important;
+        }
+
+        @media (max-width: 576px) { .profile-card { padding: 20px; } }
+    </style>
+
+</head>
+
+<body>
+
+{% if messages %}
+    <div style="width: 80%; margin: 10px auto;">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" style="padding: 12px 18px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="container mt-5 mb-5">
+    <div class="profile-card shadow-lg">
+        <h3>Update Fundraiser Profile</h3>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <h5>Fundraiser Details</h5>
+            <hr>
+
+            <div class="mb-3">
+                <label class="form-label">Group Name</label>
+                <input type="text" name="group_name" id="group_name"
+                       value="{{ fundraiser.group_name }}" class="form-control" required>
+                <div id="groupNameError" class="error-text"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" value="{{ fundraiser.email }}" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Contact Number</label>
+                <input type="text" id="contact" name="contact_number"
+                       value="{{ fundraiser.contact_number }}" class="form-control">
+                <div id="contactError" class="error-text"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">City</label>
+                <input type="text" name="city" id="city" value="{{ fundraiser.city }}" class="form-control">
+                <div id="cityError" class="error-text"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Address</label>
+                <textarea name="address" class="form-control">{{ fundraiser.address }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Profile Picture</label><br>
+                {% if fundraiser.profile_picture %}
+                    <img src="{{ fundraiser.profile_picture.url }}" width="100" class="rounded mb-2">
+                {% endif %}
+                <input type="file" name="profile_picture" class="form-control">
+            </div>
+
+            <h5 class="mt-4">Bank Details</h5>
+            <hr>
+
+            <div class="mb-3">
+                <label class="form-label">Account Holder Name</label>
+                <input type="text" name="bank_holder_name" class="form-control"
+                       value="{{ fundraiser.bank_holder_name }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Bank Name</label>
+                <input type="text" name="bank_name" class="form-control"
+                       value="{{ fundraiser.bank_name }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Account Number</label>
+                <input type="text" name="account_number" id="account_number"
+                       value="{{ fundraiser.account_number }}" class="form-control">
+                <div id="accountError" class="error-text"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">IFSC Code</label>
+                <input type="text" name="ifsc_code" id="ifsc_code"
+                       value="{{ fundraiser.ifsc_code }}" class="form-control">
+                <div id="ifscError" class="error-text"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">UPI ID (optional)</label>
+                <input type="text" name="upi_id" id="upi_id"
+                       value="{{ fundraiser.upi_id }}" class="form-control">
+                <div id="upiError" class="error-text"></div>
+            </div>
+
+            <button class="btn-update">Update Fundraiser Profile</button><br><br>
+            <button class="btn-update"><a href="{% url 'fundraiser_profile' %}" style="color:black;text-decoration:none;">Cancel</a></button>
+
+        </form>
+    </div>
+</div>
+
+<!-- 🚀 REAL-TIME VALIDATION JS (NO CODE CHANGES AFFECTED) -->
+<script>
+    // Group Name validation (letters only)
+    document.getElementById("group_name").addEventListener("input", function () {
+        const val = this.value;
+        if (!/^[A-Za-z ]+$/.test(val)) {
+            document.getElementById("groupNameError").innerText = "Only alphabets allowed.";
+            this.classList.remove("valid-input");
+        } else {
+            document.getElementById("groupNameError").innerText = "";
+            this.classList.add("valid-input");
+        }
+    });
+
+    // City validation
+    document.getElementById("city").addEventListener("input", function () {
+        if (!/^[A-Za-z ]*$/.test(this.value)) {
+            document.getElementById("cityError").innerText = "Only alphabets allowed.";
+            this.classList.remove("valid-input");
+        } else {
+            document.getElementById("cityError").innerText = "";
+            this.classList.add("valid-input");
+        }
+    });
+
+    // Contact Number
+    document.getElementById("contact").addEventListener("input", function () {
+        if (!/^[0-9]{10,15}$/.test(this.value)) {
+            document.getElementById("contactError").innerText = "Enter valid number (10–15 digits).";
+            this.classList.remove("valid-input");
+        } else {
+            document.getElementById("contactError").innerText = "";
+            this.classList.add("valid-input");
+        }
+    });
+
+    // Account Number (8–12 digits)
+    document.getElementById("account_number").addEventListener("input", function () {
+        if (!/^[0-9]{8,12}$/.test(this.value)) {
+            document.getElementById("accountError").innerText = "Account number must be 8 to 12 digits.";
+            this.classList.remove("valid-input");
+        } else {
+            document.getElementById("accountError").innerText = "";
+            this.classList.add("valid-input");
+        }
+    });
+
+    // IFSC Code validation
+    document.getElementById("ifsc_code").addEventListener("input", function () {
+        if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(this.value.toUpperCase())) {
+            document.getElementById("ifscError").innerText = "Invalid IFSC format (e.g., SBIN0001234).";
+            this.classList.remove("valid-input");
+        } else {
+            document.getElementById("ifscError").innerText = "";
+            this.classList.add("valid-input");
+        }
+    });
+
+    // UPI validation
+    document.getElementById("upi_id").addEventListener("input", function () {
+        if (this.value.length > 0 && !/^[\w.-]+@[\w.-]+$/.test(this.value)) {
+            document.getElementById("upiError").innerText = "Invalid UPI format (example: name@bank).";
+            this.classList.remove("valid-input");
+        } else {
+            document.getElementById("upiError").innerText = "";
+            this.classList.add("valid-input");
+        }
+    });
+</script>
+
+</body>
+</html>

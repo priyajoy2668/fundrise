@@ -1,0 +1,257 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Campaign</title>
+  <link rel="icon" type="image/x-icon" href="{% static 'img/favicon2.png' %}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <style>   
+    body {
+      background: linear-gradient(135deg, #FCF0F4 0%, #F5E0E5 100%); 
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 15px;
+    }
+    .campaign-card {
+      background: #ffffff; 
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+      width: 100%;
+      max-width: 1200px; 
+      color: #333333;
+    }
+    .form-control {
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 12px;
+      background-color: #fcfcfc;
+      color: #333333;
+    }
+    .form-control:focus {
+      border-color: #896159; 
+      box-shadow: 0 0 0 0.25rem rgba(137, 97, 89, 0.15);
+    }
+    .form-label {
+        font-weight: 600;
+        color: #333333;
+    }
+    
+    
+    .btn-action-primary {
+      background-color: #C7543C; 
+      border: none;
+      font-weight: 700;
+      padding: 12px 0;
+      border-radius: 10px;
+      transition: background-color 0.2s;
+      width: 100%;
+      color: white;
+    }
+    .btn-action-primary:hover {
+      background-color: #a0432f;
+    }
+    .btn-nav-secondary {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background-color: #F0F0F0;
+      color: #6c757d;
+      border: 1px solid #e0e0e0;
+      transition: background-color 0.2s;
+    }
+    .btn-logout {
+        background-color: #896159; 
+        color: white;
+        border: none;
+    }
+    .btn-logout:hover {
+        background-color: #6a4944;
+    }
+
+
+    .preview-container {
+      margin-top: 10px;
+      background-color: #FCF0F4;
+      border: 2px dashed #896159; 
+      padding: 15px;
+      border-radius: 10px;
+      min-height: 200px; 
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    #image-preview {
+      max-width: 100%;
+      max-height: 170px; 
+      display: none; 
+      border-radius: 8px;
+      object-fit: contain; 
+    }
+    .header-text {
+        color: #896159; 
+    }
+    
+    .column-section {
+        border-right: 1px solid #f0f0f0;
+        padding-right: 20px;
+        height: 100%; 
+    }
+
+    @media (min-width: 992px) { 
+        .col-lg-4:nth-child(1) .column-content,
+        .col-lg-4:nth-child(2) .column-content {
+             border-right: 1px solid #f0f0f0;
+             padding-right: 30px;
+        }
+    }
+    @media (max-width: 991.98px) { 
+        .col-12 {
+            margin-bottom: 30px;
+        }
+        .col-12:last-child {
+            margin-bottom: 0;
+        }
+    }
+  </style>
+</head>
+<body>
+  {% if messages %}
+    <div style="width: 80%; margin: 10px auto;">
+        {% for message in messages %}
+            <div 
+                class="alert 
+                {% if message.tags == 'success' %}alert-success
+                {% elif message.tags == 'error' %}alert-danger
+                {% elif message.tags == 'warning' %}alert-warning
+                {% else %}alert-info{% endif %}"
+                style="
+                    padding: 12px 18px;
+                    border-radius: 8px;
+                    margin-bottom: 10px;
+                    font-size: 15px;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                "
+            >
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="container-fluid py-4">
+  <div class="card campaign-card mx-auto">
+    
+    <div class="text-center mb-5">
+      <h2 class="fw-bold header-text">Create Your New Campaign</h2>
+      <p class="text-muted"></p>
+    </div>
+    
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="row g-4"> 
+          <div class="col-lg-4 col-12">
+            <div class="column-content">
+            
+              
+              <div class="mb-4">
+                <label for="{{ form.title.id_for_label }}" class="form-label">Campaign Title</label>
+                {{ form.title }} 
+                {% for error in form.title.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="mb-4">
+                <label for="{{ form.description.id_for_label }}" class="form-label">Detailed Description</label>
+                {{ form.description }} 
+                {% for error in form.description.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="mb-4">
+                <label for="{{ form.target_amount.id_for_label }}" class="form-label">Target Amount</label>
+                <div class="input-group">
+                    <span class="input-group-text">₹ </span>
+                    {{ form.target_amount }} 
+                    <span class="input-group-text">INR</span>
+                </div>
+                {% for error in form.target_amount.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-lg-4 col-12">
+            <div class="column-content">
+              
+              
+              <div class="mb-4">
+                <label for="{{ form.camp_image.id_for_label }}" class="form-label">Feature Image</label>
+                {{ form.camp_image }} 
+
+                <div class="preview-container">
+                    <img id="image-preview" src="#" alt="Image Preview"/>
+                    <p id="preview-text" class="text-muted small mb-0"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="#896159" class="bi bi-image" viewBox="0 0 16 16"><path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/><path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.775-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.67.045L2.002 12V3a1 1 0 0 1 1-1z"/></svg><br></p>
+                </div>
+                {% for error in form.camp_image.errors %}
+                  <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <button type="submit" class="btn btn-action-primary btn-lg mt-4">Upload Campaign</button>
+            </div>
+          </div>
+          
+          <div class="col-lg-4 col-12">
+            <div class="column-content d-flex flex-column align-items-start">
+              <a href="{% url 'home' %}" class="btn btn-nav-secondary">Back to Home</a>
+              <a href="{% url 'fundraiser_dashboard' %}" class="btn btn-nav-secondary">Back to Dashboard</a>
+            <a href="{% url 'fundraiser_profile' %}" class="btn btn-nav-secondary">PROFILE</a>
+              <a href="{% url 'logout' %}" class="btn btn-nav-secondary" onclick="return confirm('Are you sure want to logout?')">Logout</a> 
+              
+            </div>
+          </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  
+  document.getElementById('id_camp_image').addEventListener('change', function(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById('image-preview');
+    const previewText = document.getElementById('preview-text');
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+        previewText.style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    } else {
+      preview.src = '#';
+      preview.style.display = 'none';
+      previewText.style.display = 'block';
+    }
+  });
+</script>
+</body>
+</html>

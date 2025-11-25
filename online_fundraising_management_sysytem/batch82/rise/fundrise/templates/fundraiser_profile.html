@@ -1,0 +1,306 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Fundraiser Profile</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/favicon2.png' %}">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        /* --- 1. VARIABLES & BASE LAYOUT --- */
+        :root {
+            --sidebar-width-closed: 75px;
+            --sidebar-width-open: 260px;
+            --primary-color: #3b57f7; /* Blue */
+            --primary-light-bg: #e8e8fd; /* Light Blue */
+            --text-color: #333;
+            --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background: #dfe3ee;
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Poppins', sans-serif;
+            margin-left: var(--sidebar-width-closed); /* Base margin for desktop */
+            transition: margin-left 0.3s ease-in-out;
+        }
+        
+        /* --- 2. SIDEBAR NAVIGATION --- */
+        .sidebar {
+            width: var(--sidebar-width-closed);
+            background: #ffffff;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: var(--shadow-light);
+            padding-top: 20px;
+            z-index: 9999;
+            transition: width 0.3s ease-in-out, transform 0.3s ease-in-out;
+            white-space: nowrap;
+        }
+
+        /* Desktop: Expand on Hover */
+        @media (min-width: 769px) {
+            .sidebar:hover {
+                width: var(--sidebar-width-open); 
+            }
+        }
+
+        /* Navigation Links */
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px; /* More padding for better click area */
+            margin: 8px 10px;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: 0.2s;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        /* Navigation Icons */
+        .sidebar a i {
+            font-size: 20px;
+            margin-right: 20px;
+            min-width: 30px; 
+            text-align: center;
+        }
+
+        /* Navigation Text Labels */
+        .sidebar a span {
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        /* Show text on desktop hover OR on mobile open */
+        .sidebar:hover a span,
+        .sidebar.open a span {
+            opacity: 1;
+        }
+
+        .sidebar a:hover {
+            background: var(--primary-light-bg);
+            color: var(--primary-color);
+        }
+
+        /* --- 3. MOBILE VIEW & TOGGLE --- */
+        @media (max-width: 768px) {
+            body {
+                margin-left: 0;
+            }
+            .sidebar {
+                width: var(--sidebar-width-open); /* Full width when open on mobile */
+                transform: translateX(-100%); /* Start hidden off-screen */
+                box-shadow: none; /* Remove shadow when hidden */
+            }
+            .sidebar.open {
+                transform: translateX(0); /* Slide into view */
+                box-shadow: var(--shadow-light);
+            }
+            .mobile-toggle {
+                display: block;
+                font-size: 24px;
+                cursor: pointer;
+                position: fixed;
+                top: 15px;
+                left: 15px;
+                z-index: 10000;
+                color: var(--primary-color);
+                background: #fff;
+                padding: 10px 15px;
+                border-radius: 8px;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+                transition: transform 0.3s ease;
+            }
+            .content-area {
+                margin-left: 0;
+                padding-top: 80px;
+            }
+            /* Profile Card switches to vertical stack on mobile */
+            .profile-row {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* Overlay */
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 9998;
+        }
+        #overlay.show {
+            display: block;
+        }
+
+        /* --- 4. MAIN CONTENT & PROFILE CARD --- */
+        .content-area {
+            margin-left: 100px; 
+            padding: 40px;
+        }
+
+        .profile-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 900px;
+            margin: auto;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .profile-img {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%; 
+            object-fit: cover;
+            border: 3px solid var(--primary-light-bg);
+            box-shadow: 0 0 0 5px #fff;
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="mobile-toggle" onclick="toggleSidebar()">
+    <i class="bi bi-list"></i>
+</div>
+<br><br><br>
+<div id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="sidebar" id="sidebar"><br><br><br>
+    <a href="{% url 'fundraiser_dashboard' %}" title="Dashboard">
+        <i class="bi bi-grid-fill"></i>
+        <span>Dashboard</span>
+    </a>
+    <a href="{% url 'fundraiser_donations' %}" title="Donations">
+        <i class="bi bi-currency-dollar"></i>
+        <span>Donations</span>
+    </a>
+    <a href="{% url 'fundraiser_reports' %}" title="Reports">
+        <i class="bi bi-file-earmark-bar-graph-fill"></i>
+        <span>Reports</span>
+    </a>
+    
+    <a href="{% url 'logout' %}" title="Logout" onclick="return confirm('Are you sure you want to logout?')">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Logout</span>
+    </a>
+</div>
+{% if messages %}
+    <div style="width: 80%; margin: 10px auto;">
+        {% for message in messages %}
+            <div 
+                class="alert 
+                {% if message.tags == 'success' %}alert-success
+                {% elif message.tags == 'error' %}alert-danger
+                {% elif message.tags == 'warning' %}alert-warning
+                {% else %}alert-info{% endif %}"
+                style="
+                    padding: 12px 18px;
+                    border-radius: 8px;
+                    margin-bottom: 10px;
+                    font-size: 15px;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                "
+            >
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="content-area">
+
+    <div class="profile-card">
+        <h4 class="fw-bold mb-4 text-primary">Your Fundraiser Profile</h4>
+        <hr class="mb-4">
+
+        <div class="row profile-row">
+            <div class="col-md-4 text-center">
+                {% if fundraiser.profile_picture %}
+                    <img src="{{ fundraiser.profile_picture.url }}" class="profile-img mb-3 shadow">
+                {% else %}
+                    <img src="{% static 'img/no_dp.jpeg' %}" class="profile-img mb-3 shadow"> 
+                {% endif %}
+                <h5 class="fw-bold mt-2">{{ fundraiser.group_name }}</h5>
+                <p class="text-muted small">{{ fundraiser.email }}</p>
+                <a href="{% url 'update_fundraiser_profile' fundraiser.id %}"
+                    class="btn btn-sm btn-outline-primary mt-2">
+                    <i class="bi bi-pencil-square"></i> Edit Profile
+                </a>
+            </div>
+
+            <div class="col-md-8 profile-list">
+                <h6 class="fw-bold text-secondary mb-3 mt-3 mt-md-0">Contact & Status</h6>
+                <div class="row">
+                    <div class="col-sm-6 mb-2"><strong>Status:</strong> <span class="badge bg-success rounded-pill">{{ fundraiser.status }}</span></div>
+                    <div class="col-sm-6 mb-2"><strong>Phone:</strong> {{ fundraiser.contact_number }}</div>
+                    <div class="col-sm-6 mb-2"><strong>City:</strong> {{ fundraiser.city|default:'N/A' }}</div>
+                    <div class="col-sm-6 mb-2"><strong>Address:</strong> {{ fundraiser.address|default:'N/A' }}</div>
+                </div>
+                <hr class="my-4">
+                <h6 class="fw-bold text-secondary mb-3">Bank Details</h6>
+                <div class="row">
+                    <div class="col-sm-6 mb-2"><strong>Acct Holder:</strong> {{ fundraiser.bank_holder_name|default:'N/A' }}</div>
+                    <div class="col-sm-6 mb-2"><strong>Bank Name:</strong> {{ fundraiser.bank_name|default:'N/A' }}</div>
+                    <div class="col-sm-6 mb-2"><strong>Account No:</strong> {{ fundraiser.account_number|default:'N/A' }}</div>
+                    <div class="col-sm-6 mb-2"><strong>IFSC:</strong> {{ fundraiser.ifsc_code|default:'N/A' }}</div>
+                    <div class="col-sm-6 mb-2"><strong>Branch:</strong> {{ fundraiser.branch_name|default:'N/A' }}</div>
+                    <div class="col-sm-6 mb-2"><strong>UPI ID:</strong> {{ fundraiser.upi_id|default:'N/A' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    const body = document.body;
+    const isMobile = window.innerWidth <= 768;
+
+    // 1. Toggle the 'open' class for sidebar visibility
+    sidebar.classList.toggle("open");
+    overlay.classList.toggle("show");
+    
+    // 2. Control body scrolling on mobile
+    if (isMobile) {
+        if (sidebar.classList.contains("open")) {
+            body.style.overflow = 'hidden'; // Disable background scroll
+        } else {
+            body.style.overflow = 'auto'; // Enable scroll
+        }
+    }
+}
+
+// Reset sidebar state on large screen resize (important for switching between mobile/desktop view)
+window.addEventListener('resize', function() {
+    if (window.innerWidth > 768) {
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+        
+        // Ensure mobile 'open' state is cleared when switching to desktop
+        if (sidebar.classList.contains("open")) {
+            sidebar.classList.remove("open");
+            overlay.classList.remove("show");
+            document.body.style.overflow = 'auto';
+        }
+    }
+});
+</script>
+
+</body>
+</html>

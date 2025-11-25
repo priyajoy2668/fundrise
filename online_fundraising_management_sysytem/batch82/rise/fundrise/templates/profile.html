@@ -1,0 +1,317 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Profile</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/favicon2.png' %}">
+
+    <!-- Vibrant Glassmorphism UI -->
+    <style>
+        body {
+            margin: 0;
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg, white,white, lightblue);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: black;
+        }
+
+        /* ---------------- TOP NAVIGATION ---------------- */
+        .top-nav {
+            width: 100%;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(12px);
+            padding: 15px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-nav-title {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .nav-toggle {
+            display: none;
+            font-size: 26px;
+            cursor: pointer;
+        }
+
+        .nav-links-top {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links-top a {
+            color: black;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .nav-links-top a:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        @media(max-width: 768px) {
+            .nav-toggle { display: block; }
+            .nav-links-top {
+                display: none;
+                flex-direction: column;
+                background: rgba(255,255,255,0.25);
+                margin-top: 12px;
+                padding: 15px;
+                border-radius: 15px;
+            }
+            .nav-links-top.active { display: flex; }
+        }
+
+        /* ---------------- BENTO GRID ---------------- */
+        .bento-wrapper {
+            width: 95%;
+            max-width: 1300px;
+            margin: 30px auto;
+            display: grid;
+            gap: 20px;
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        /* Responsive stacking */
+        @media(max-width: 1000px) {
+            .bento-wrapper { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media(max-width: 600px) {
+            .bento-wrapper { grid-template-columns: 1fr; }
+        }
+
+        /* Glass Box Style */
+        .bento-box {
+            background: rgba(255,255,255,0.22);
+            padding: 25px;
+            border-radius: 22px;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            color: black;
+        }
+
+        .bento-large { grid-column: span 2; }
+        .bento-tall { grid-row: span 2; }
+
+        /* Profile Image */
+        .profile-picture-box img {
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            object-fit: cover;
+        }
+
+        /* --- Thoughts Section --- */
+        .thought-header {
+            font-size: 1.6em;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .thought-box {
+            background: rgba(255,255,255,0.35);
+            padding: 15px;
+            border-radius: 12px;
+            color: #222;
+            font-style: italic;
+            border-left: 6px solid #ff008c;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+        }
+
+        .btn-action {
+            padding: 8px 15px;
+            margin: 5px;
+            background: #ff008c;
+            border-radius: 8px;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-action:hover { background: #d90079; }
+
+        .btn-cancel { background: #aaa; }
+        .btn-delete { background: #ff3b3b; }
+
+        /* Contact box */
+        .contact-details-box p {
+            font-size: 1.1em;
+            line-height: 1.7;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            color: #333;
+            width: 85%;
+            max-width: 350px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="top-nav">
+        <div class="top-nav-title" style="text-transform: uppercase;">{{ user.name|default:"PROFILE" }}</div>
+
+        <div class="nav-toggle" onclick="toggleMenu()">☰</div>
+
+        <div class="nav-links-top" id="menu">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'update_user_profile' user.id %}">Update Profile</a>
+            <a href="{% url 'my_donations' %}">My Donations</a>
+            <a href="#" onclick="showLogoutModal(event)" style="color:#ff4e4e;">Logout</a>
+        </div>
+    </div>
+{% if messages %}
+    <div style="width: 80%; margin: 10px auto;">
+        {% for message in messages %}
+            <div 
+                class="alert 
+                {% if message.tags == 'success' %}alert-success
+                {% elif message.tags == 'error' %}alert-danger
+                {% elif message.tags == 'warning' %}alert-warning
+                {% else %}alert-info{% endif %}"
+                style="
+                    padding: 12px 18px;
+                    border-radius: 8px;
+                    margin-bottom: 10px;
+                    font-size: 15px;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                "
+            >
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+    <div class="bento-wrapper">
+
+        <div class="bento-box bento-large">
+            <h2 style="text-transform: capitalize;">Welcome, {{ user.name }}</h2>
+            <p>
+                This is your personal profile dashboard in the Fundraising & Donation Management System.
+            </p>
+        </div>
+
+        <div class="bento-box bento-tall profile-picture-box">
+            {% if user.profile_picture %}
+                <img src="{{ user.profile_picture.url }}">
+            {% else %}
+                <img src="{% static 'img/no_dp.jpeg' %}">
+            {% endif %}
+        </div>
+
+        <!-- Contact Details -->
+        <div class="bento-box">
+            <h2>Contact Info</h2>
+            <p>
+                <b>Email:</b> {{ user.email }}<br>
+                <b>Phone:</b> {{ user.contact_number|default:"Not provided" }}<br>
+                <b>Address:</b> {{ user.address|default:"Not provided" }}
+            </p>
+        </div>
+
+        <div class="bento-box bento-large">
+            <div class="thought-header">Your Thoughts 💭</div>
+            <small>Share your thoughts to the public</small>
+
+            <div id="thought-display-mode" style="margin-top:10px;">
+                {% if user.thought_content %}
+                    <p class="thought-box">{{ user.thought_content }}</p>
+                    <button class="btn-action" onclick="toggleEdit(true)">Edit Thought</button>
+                {% else %}
+                    <p class="thought-box">You haven't posted a thought yet.</p>
+                    <button class="btn-action" onclick="toggleEdit(true)">Add Thought</button>
+                {% endif %}
+            </div>
+
+            <!-- Edit Mode -->
+            <form id="thought-edit-mode"
+                  method="POST"
+                  action="{% url 'save_user_thought' user.pk %}"
+                  style="display:none; margin-top:10px;">
+                {% csrf_token %}
+                
+                <textarea name="thought_content" id="thought-textarea" rows="4">{{ user.thought_content }}</textarea>
+
+                <button class="btn-action" type="submit">Save</button>
+                <button class="btn-action btn-cancel" type="button" onclick="toggleEdit(false)">Cancel</button>
+
+                {% if user.thought_content %}
+                    <button type="button" class="btn-action btn-delete" onclick="confirmDeleteThought()">Delete</button>
+                {% endif %}
+            </form>
+        </div>
+
+    </div>
+
+    <!-- -------------------------------------------- LOGOUT MODAL -------------------------------------------- -->
+    <div id="logoutModal" class="modal">
+        <div class="modal-content">
+            <h3>Confirm Logout</h3>
+            <button onclick="window.location.href='{% url 'logout' %}'" class="btn-action">Yes, Logout</button>
+            <button onclick="hideLogoutModal()" class="btn-action btn-cancel">Cancel</button>
+        </div>
+    </div>
+
+    <!-- -------------------------------------------- SCRIPTS -------------------------------------------- -->
+    <script>
+        function toggleMenu() {
+            document.getElementById("menu").classList.toggle("active");
+        }
+
+        const initialThought = "{{ user.thought_content|escapejs }}";
+
+        function toggleEdit(mode) {
+            document.getElementById("thought-display-mode").style.display = mode ? "none" : "block";
+            document.getElementById("thought-edit-mode").style.display = mode ? "block" : "none";
+
+            if (!mode) document.getElementById("thought-textarea").value = initialThought;
+        }
+
+        function confirmDeleteThought() {
+            if (confirm("Delete your thought?")) {
+                document.getElementById("thought-textarea").value = "";
+                document.getElementById("thought-edit-mode").submit();
+            }
+        }
+
+        function showLogoutModal(e) {
+            e.preventDefault();
+            document.getElementById("logoutModal").style.display = "flex";
+        }
+        function hideLogoutModal() {
+            document.getElementById("logoutModal").style.display = "none";
+        }
+    </script>
+
+</body>
+</html>

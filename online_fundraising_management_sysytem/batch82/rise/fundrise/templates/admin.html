@@ -1,0 +1,240 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/favicon2.png' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --dark: #0F2027;
+            --emerald: #28623A;
+            --light-bg: #f2f4f3;
+        }
+
+        body {
+            font-family: "Inter", Arial, sans-serif;
+            background-color: var(--light-bg);
+            padding-top: 56px; 
+        }
+        
+      
+        .navbar-dark {
+            background-color: var(--dark) !important;
+        }
+        .navbar-brand {
+            font-weight: bold;
+            color: white !important;
+        }
+        .nav-link {
+            color: #ffffffcc !important;
+            padding: 0.5rem 1rem !important;
+            transition: background-color .3s;
+        }
+        .nav-link:hover {
+            background-color: var(--emerald);
+            border-radius: 5px;
+            color: white !important;
+        }
+
+
+        .content {
+            padding: 25px;
+        }
+
+        h2 {
+            text-align: center;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .summary-card {
+            padding: 22px;
+            border-radius: 14px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,.15);
+        }
+
+        .summary-card h4 {
+            font-size: 1rem;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .summary-card p {
+            font-size: 2.3rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 18px;
+            border-radius: 14px;
+            box-shadow: 0 4px 10px rgba(0,0,0,.12);
+            margin-bottom: 25px;
+            /
+        }
+
+        canvas {
+            height: 280px !important;
+            width: 100% !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top" style="background-color: var(--dark);">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Admin Dashboard</a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'userlist' %}">Users List</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'admin_dashboard' %}">Fundraisers Lists</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'admin_dashboard_campaign' %}">Pending Campaigns</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'admin_reports_view' %}">View Reports</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'admin_all_donations' %}">All Donations</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'admin_reapproval_requests' %}">Re-Approval Requests</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'banner_image' %}">Banner Image</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}" onclick="return confirm('Are you sure want to logout?')">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    {% if messages %}
+    <div style="width: 80%; margin: 10px auto;">
+        {% for message in messages %}
+            <div 
+                class="alert 
+                {% if message.tags == 'success' %}alert-success
+                {% elif message.tags == 'error' %}alert-danger
+                {% elif message.tags == 'warning' %}alert-warning
+                {% else %}alert-info{% endif %}"
+                style="
+                    padding: 12px 18px;
+                    border-radius: 8px;
+                    margin-bottom: 10px;
+                    font-size: 15px;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                "
+            >
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+
+    <div class="content container-fluid">
+        <h2 class="mb-4">Admin Dashboard</h2>
+
+        <div class="row mb-4">
+            <div class="col-md-4 col-sm-12 mb-3">
+                <div class="summary-card text-center" style="background: var(--emerald);">
+                    <h4>Total Fundraisers</h4>
+                    <p>{{ fundraiser_total|default:"0" }}</p>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-sm-12 mb-3">
+                <div class="summary-card text-center" style="background: #0F2027;">
+                    <h4>Total Users</h4>
+                    <p>{{ user_total|default:"0" }}</p>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-sm-12 mb-3">
+                <div class="summary-card text-center" style="background: #ffc107; color:black;">
+                    <h4>Total Campaigns uploaded by fundraisers</h4>
+                    <p>{{ campaign_total|default:"0" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 col-12">
+                <div class="chart-container">
+                    <h5>Fundraiser Registrations Over Time</h5>
+                    <canvas id="fundraiserChart"></canvas>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-12">
+                <div class="chart-container">
+                    <h5>User Logins Over Time</h5>
+                    <canvas id="userChart"></canvas>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-12">
+                <div class="chart-container">
+                    <h5>Approved Campaigns</h5>
+                    <canvas id="campaignChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const labels = {{ labels|safe }};
+        const fundraiserCounts = {{ fundraiser_counts|safe }};
+        const userCounts = {{ user_counts|safe }};
+        const campaignCounts = {{ campaign_counts|safe }};
+
+        new Chart(document.getElementById('fundraiserChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Fundraiser Signups',
+                    data: fundraiserCounts,
+                    borderColor: '#0F2027',
+                    fill: false,
+                    tension: 0.3
+                }]
+            }
+        });
+
+        new Chart(document.getElementById('userChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'User Logins',
+                    data: userCounts,
+                    borderColor: '#28623A',
+                    fill: false,
+                    tension: 0.3
+                }]
+            }
+        });
+
+        new Chart(document.getElementById('campaignChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Campaign Posts',
+                    data: campaignCounts,
+                    backgroundColor: '#ffc107'
+                }]
+            }
+        });
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

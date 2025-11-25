@@ -1,0 +1,196 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Donations</title>
+<link rel="icon" type="image/x-icon" href="{% static 'img/favicon2.png' %}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<style>
+
+.glass-nav {
+    backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 10px 20px;
+}
+
+.glass-nav .navbar-brand {
+    font-size: 22px;
+    letter-spacing: 1px;
+    color: black!important;
+}
+
+.glass-nav .nav-link {
+    color: black !important;
+    font-weight: 500;
+    padding: 10px 18px !important;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.glass-nav .nav-link:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* Toggler Icon */
+.navbar-light .navbar-toggler {
+    border-color: rgba(255,255,255,0.5);
+}
+
+.navbar-light .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath stroke='rgba%28255,255,255,0.9%29' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+}
+
+/* ---------------- Glass Table Container ---------------- */
+.table-container {
+    margin: 40px auto;
+    max-width: 800px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(15px);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.table-container h2 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* Table Styling */
+.table th {
+    background: rgb(38, 38, 98);
+    /* color: #fff; */
+    padding: 12px;
+    font-size: 16px;
+}
+
+.table td {
+    padding: 12px;
+    font-size: 15px;
+    /* color: white; */
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+.table tr:hover td {
+    background: rgba(173, 216, 230, 0.514);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .glass-nav {
+        padding: 8px 15px;
+    }
+    .glass-nav .nav-link {
+        margin: 5px 0;
+    }
+    .table-container {
+        padding: 15px;
+    }
+    .table th, .table td {
+        font-size: 14px;
+    }
+}
+
+/* Set dark background to show glass effect */
+body {
+    background: linear-gradient(135deg, white,white, lightblue);
+    min-height: 100vh;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ---------------- Navigation Bar ---------------- -->
+<nav class="glass-nav navbar navbar-expand-lg navbar-light">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="/">Back to Home</a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav" aria-controls="navbarNav"
+                aria-expanded="false" aria-label="Toggle navigation" >
+            <span class="navbar-toggler-icon" style="color: black; font-size: 30px;">⋮</span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}">Profile</a></li>
+                
+                
+                <li class="nav-item"><a class="nav-link" href="/logout">Logout</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+{% if messages %}
+    <div style="width: 80%; margin: 10px auto;">
+        {% for message in messages %}
+            <div 
+                class="alert 
+                {% if message.tags == 'success' %}alert-success
+                {% elif message.tags == 'error' %}alert-danger
+                {% elif message.tags == 'warning' %}alert-warning
+                {% else %}alert-info{% endif %}"
+                style="
+                    padding: 12px 18px;
+                    border-radius: 8px;
+                    margin-bottom: 10px;
+                    font-size: 15px;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                "
+            >
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- ---------------- Donations Table ---------------- -->
+<div class="table-container">
+    <h2 style="color: rgb(0, 0, 114);">My Donations</h2>
+
+    <table class="table">
+        <tr>
+            <th style="color: white;">Campaign</th>
+            <th style="color: white;">Organisation</th>
+            <th style="color: white;">Amount</th>
+            <th style="color: white;">Date & time</th>
+
+        </tr>
+
+        {% for d in donations %}
+        <tr>
+            <td>{{ d.campaign.title }}</td>
+            <td><strong>{{ d.campaign.fundraiser.group_name }}</strong><br>
+            <small>{{ d.campaign.fundraiser.email }}</small><br>
+            <small>{{ d.campaign.fundraiser.contact_number }}</small></td>
+            <td>₹{{ d.amount }}</td>
+            <td>{{ d.donated_at }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<!-- ---------------- Auto Close Navbar in Mobile ---------------- -->
+<script>
+document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+        const nav = document.getElementById('navbarNav');
+        const bsCollapse = new bootstrap.Collapse(nav, { toggle: false });
+        bsCollapse.hide();
+    });
+});
+</script>
+
+</body>
+</html>

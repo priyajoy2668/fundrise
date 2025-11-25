@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fundraiser Re-Approval</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/favicon2.png' %}">
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+      body {
+          background: #f8f9fa;
+          font-family: 'Segoe UI', sans-serif;
+      }
+
+      .navbar-custom {
+          background-color: #0d6efd;
+      }
+
+      .navbar-custom .nav-link,
+      .navbar-custom .navbar-brand {
+          color: white !important;
+      }
+
+      .navbar-custom .nav-link:hover {
+          opacity: 0.8;
+      }
+
+      table {
+          border-radius: 10px;
+          overflow: hidden;
+      }
+
+      thead {
+          background: #f1f1f1;
+          font-weight: 600;
+      }
+
+      .table-hover tbody tr:hover {
+          background-color: #f9f9f9;
+      }
+
+      @media (max-width: 768px) {
+          h2 {
+              text-align: center;
+              font-size: 1.4rem;
+          }
+      }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-custom shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#">Admin Panel</a>
+
+    
+        <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="{% url 'admin_page' %}">Dashboard</a></li>
+                
+                <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Logout</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-primary">📑 Fundraiser Re-Approval Requests</h2>
+
+    {% if pending_requests %}
+        <p class="lead mb-3">
+            These fundraisers have requested re-approval and require admin action.
+        </p>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered shadow-sm">
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Group Name</th>
+                        <th>Requested At</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for request_obj in pending_requests %}
+                    <tr>
+                        <td>{{ request_obj.id }}</td>
+                        <td>{{ request_obj.fundraiser.group_name }}</td>
+                        <td>{{ request_obj.requested_at|date:"M d, Y H:i" }}</td>
+                        <td>
+                            <span class="badge bg-warning text-dark">
+                                {{ request_obj.fundraiser.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'admin_reports_view' %}" class="btn btn-sm btn-info">View Reports</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    {% else %}
+        <div class="alert alert-info">
+            🎉 No re-approval requests pending.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
